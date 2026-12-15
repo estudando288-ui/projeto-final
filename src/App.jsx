@@ -10,29 +10,31 @@ function App() {
   const [receitas, DifineReceitas] = useState([])
   const [aCarregar, DifineCarregando] = useState(true)
   const [erro, DifineErro] = useState('')
-  const [texto, DifineTexto] = useState('ex: galinha')
+  const [texto, DifineTexto] = useState('ex: pasta')
   const [favoritos, DifineFavoritos] = useState([])
   const [soFavoritos, DifineApenasFavoritos] = useState(false)
 
- async function procurar(valor) {
-  DifineCarregando(true)
-  DifineErro('')
 
-  const resposta = await fetch(NhaLink + encodeURIComponent(valor))
-
-  if (resposta.ok) {
-    const dados = await resposta.json()
-    DifineReceitas(dados.meals || [])
-  } else {
-    DifineErro(`Erro ${resposta.status} ao contactar a API.`)
-    DifineReceitas([])
+  async function procurar(valor) {
+    DifineCarregando(true)
+    DifineErro('')
+    try {
+      const resposta = await fetch(NhaLink + encodeURIComponent(valor))
+      if (!resposta.ok) {
+        throw new Error(`Erro ${resposta.status} ao contactar a API.`)
+      }
+      const dados = await resposta.json()
+      DifineReceitas(dados.meals || [])
+    } catch (erroDe) {
+      DifineErro('Não foi possível carregar as receitas. Verifica a tua ligação à Internet e tenta novamente.')
+      DifineReceitas([])
+    } finally {
+      DifineCarregando(false)
+    }
   }
 
-  DifineCarregando(false)
-}
-
   useEffect(() => {
-    procurar('chicken')
+    procurar('pasta')
   }, [])
 
   function aoSubmeter(evento) {
@@ -72,7 +74,7 @@ function App() {
             </div>
             <button
               type="submit"
-              className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800"
+              className="rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800"
             >
               Procurar
             </button>
@@ -108,7 +110,7 @@ function App() {
           <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {lista.map((receita) => (
               <Cartao
-                key={receita.idMeal || []}
+                key={receita.idMeal}
                 receita={receita}
                 guardado={favoritos.some((f) => f.idMeal === receita.idMeal)}
                 aoAlternar={alternarFavorito}
@@ -118,7 +120,7 @@ function App() {
         )}
       </main>
 
-      <footer className="bg-emerald-800 text-white px-6 py-8">
+      <footer className="bg-teal-800 text-white px-6 py-8">
       
       <p>&copy;All Right; Janine, Keven, Tiza</p>
       </footer>
